@@ -69,8 +69,8 @@
               :attachments-index="attachmentsIndex"
             />
             <FieldArea
-              v-else-if="item.type === 'formula_area' && isMathLoaded"
-              :model-value="calculateFormula(item.field)"
+              v-else-if="item.type === 'formula_area' && (isMathLoaded || item.field.type === 'text')"
+              :model-value="item.field.type === 'text' ? evalTextFormula(item.field) : calculateFormula(item.field)"
               :is-inline-size="isInlineSize"
               :field="item.field"
               :area="item.area"
@@ -94,10 +94,10 @@ export default {
   components: {
     FieldArea
   },
-  inject: ['baseUrl', 't'],
+  inject: ['t'],
   props: {
-    submitterSlug: {
-      type: String,
+    loadTextRuns: {
+      type: Function,
       required: true
     },
     filledFieldsIndex: {
@@ -124,6 +124,11 @@ export default {
       type: Array,
       required: false,
       default: () => []
+    },
+    fieldsUuidIndex: {
+      type: Object,
+      required: false,
+      default: () => ({})
     },
     values: {
       type: Object,
@@ -173,11 +178,6 @@ export default {
       type: Object,
       required: false,
       default: () => ({})
-    },
-    fetchOptions: {
-      type: Object,
-      required: false,
-      default: () => ({})
     }
   },
   emits: ['focus-step'],
@@ -195,7 +195,7 @@ export default {
     },
     isMobileContainer: FieldAreas.computed.isMobileContainer,
     isInlineSize: FieldAreas.computed.isInlineSize,
-    fieldsUuidIndex () {
+    formulaFieldsUuidIndex () {
       return this.formulaFields.reduce((acc, field) => {
         acc[field.uuid] = field
 
@@ -277,18 +277,18 @@ export default {
     this.areaRefs = []
   },
   async mounted () {
-    const [metadataResult] = await Promise.all([
-      fetch(this.baseUrl + `/s/${this.submitterSlug}/metadata`, {
-        ...this.fetchOptions
-      }).then((r) => r.json()).catch(() => ({})),
+    const [textRuns] = await Promise.all([
+      this.loadTextRuns(),
       this.loadMath()
     ])
 
-    this.textRuns = metadataResult.text_runs || {}
+    this.textRuns = textRuns
   },
   methods: {
     normalizeFormula: FormulaAreas.methods.normalizeFormula,
     calculateFormula: FormulaAreas.methods.calculateFormula,
+    dateFormulaValue: FormulaAreas.methods.dateFormulaValue,
+    evalTextFormula: FormulaAreas.methods.evalTextFormula,
     scrollInContainer: FieldAreas.methods.scrollInContainer,
     scrollIntoArea: FieldAreas.methods.scrollIntoArea,
     scrollIntoField: FieldAreas.methods.scrollIntoField,

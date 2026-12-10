@@ -4,6 +4,9 @@
 
 This fork includes a few small branding and local-preview changes:
 
+- Merged upstream DocuSeal 3.4.2, including Ruby 4.0.10 and dependency/security updates.
+- Preserved Twilio SMS invitations configured through environment variables, including SMS click tracking on the 3.4.2 signing route and the legacy API route.
+- Preserved the SQLite/Caddy deployment in `docker-compose.yml` and the Docker Hub publishing helper `deploy.sh`.
 - Added a GitHub icon in the main navbar linking to this fork:
   `https://github.com/rosetown-kelly/docuseal`.
 - Removed the upstream DocuSeal GitHub star badge/button from the navbar.

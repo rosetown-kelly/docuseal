@@ -11,6 +11,7 @@ class SendSubmitterInvitationSmsJob
     return if submitter.completed_at?
     return if submitter.declined_at?
     return if submitter.submission.archived_at?
+    return if submitter.submission.expired?
     return if submitter.template&.archived_at?
     return if submitter.phone.blank?
 

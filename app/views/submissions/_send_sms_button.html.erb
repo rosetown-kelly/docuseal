@@ -6,7 +6,7 @@
                   params: { submitter: { phone: submitter.phone }, send_sms: '1' },
                   class: 'btn btn-sm btn-primary w-full' %>
   <% else %>
-    <div class="tooltip w-full" data-tip="<%= t('sms_not_configured') %>">
+    <div class="tooltip tooltip-no-touch w-full" data-tip="<%= t('sms_not_configured') %>">
       <%= link_to submitter.sent_at? ? t('re_send_sms') : t('send_sms'), settings_sms_index_path, class: 'btn btn-sm btn-primary text-gray-400 w-full' %>
     </div>
   <% end %>

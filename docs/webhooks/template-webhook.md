@@ -3,7 +3,8 @@
 Get template creation and update notifications using these events:
 
 - **'template.created'** is triggered when the template is created.
-- **'tempate.updated'** is triggered when the template is updated.
+- **'template.updated'** is triggered when the template is updated.
+- **'template.archived'** is triggered when the template is archived.
 
 
 
@@ -14,73 +15,192 @@ Get template creation and update notifications using these events:
     "description": "The event type.",
     "enum": [
       "template.created",
-      "template.updated"
+      "template.updated",
+      "template.archived"
     ]
   },
   "timestamp": {
     "type": "string",
     "description": "The event timestamp.",
-    "example": "2023-09-24T11:20:42Z",
+    "examples": [
+      "2023-09-24T11:20:42Z"
+    ],
     "format": "date-time"
   },
   "data": {
     "type": "object",
-    "description": "Submitted data object.",
     "properties": {
       "id": {
-        "type": "number",
-        "description": "The template's unique identifier."
+        "type": "integer",
+        "description": "Unique identifier of the document template."
       },
       "slug": {
         "type": "string",
-        "description": "The template's unique slug."
+        "description": "Unique slug of the document template."
       },
       "name": {
         "type": "string",
-        "description": "The template's name."
+        "description": "The name of the template."
+      },
+      "preferences": {
+        "type": "object",
+        "description": "Template preferences."
       },
       "schema": {
         "type": "array",
-        "description": "The template document files.",
+        "description": "List of documents attached to the template.",
         "items": {
           "type": "object",
           "properties": {
             "attachment_uuid": {
               "type": "string",
-              "description": "The attachment UUID."
+              "description": "Unique identifier of the attached document."
             },
             "name": {
               "type": "string",
-              "description": "The attachment name."
+              "description": "Name of the attached document."
             }
           }
         }
       },
       "fields": {
         "type": "array",
-        "description": "The template fields.",
+        "description": "List of fields to be filled in the template.",
         "items": {
           "type": "object",
           "properties": {
             "uuid": {
               "type": "string",
-              "description": "The field UUID."
+              "description": "Unique identifier of the field."
             },
             "submitter_uuid": {
               "type": "string",
-              "description": "The submitter role UUID."
+              "description": "Unique identifier of the submitter that filled the field."
             },
             "name": {
-              "type": "string",
-              "description": "The field name."
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field name."
             },
-            "required": {
-              "type": "boolean",
-              "description": "The flag indicating whether the field is required."
+            "type": {
+              "type": "string",
+              "enum": [
+                "heading",
+                "text",
+                "signature",
+                "initials",
+                "date",
+                "number",
+                "image",
+                "checkbox",
+                "multiple",
+                "file",
+                "radio",
+                "select",
+                "cells",
+                "stamp",
+                "payment",
+                "phone",
+                "verification",
+                "kba",
+                "strikethrough"
+              ],
+              "description": "Type of the field (e.g., text, signature, date, initials)."
             },
             "preferences": {
               "type": "object",
-              "description": "The field preferences."
+              "description": "Field display preferences.",
+              "properties": {
+                "font_size": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Font size of the field value in pixels."
+                },
+                "font_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Font type of the field value."
+                },
+                "font": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Font family of the field value."
+                },
+                "color": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Font color of the field value."
+                },
+                "background": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Field box background color."
+                },
+                "align": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Horizontal alignment of the field text value."
+                },
+                "valign": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Vertical alignment of the field text value."
+                },
+                "format": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The data format for different field types."
+                },
+                "price": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Price value of the payment field. Only for payment fields."
+                },
+                "currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Currency value of the payment field. Only for payment fields."
+                },
+                "mask": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Indicates if the field is masked on the document."
+                },
+                "reasons": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "description": "An array of signature reasons to choose from.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
             },
             "areas": {
               "type": "array",
@@ -118,14 +238,19 @@ Get template creation and update notifications using these events:
           }
         }
       },
+      "variables_schema": {
+        "type": "object",
+        "description": "Schema of the dynamic document content variables used in the template."
+      },
       "submitters": {
         "type": "array",
+        "description": "The list of submitters for the template.",
         "items": {
           "type": "object",
           "properties": {
             "name": {
               "type": "string",
-              "description": "Submitter name."
+              "description": "The name of the submitter."
             },
             "uuid": {
               "type": "string",
@@ -138,65 +263,74 @@ Get template creation and update notifications using these events:
         "type": "integer",
         "description": "Unique identifier of the author of the template."
       },
-      "account_id": {
-        "type": "integer",
-        "description": "Unique identifier of the account of the template."
-      },
       "archived_at": {
-        "type": "string",
+        "type": [
+          "string",
+          "null"
+        ],
         "description": "Date and time when the template was archived."
       },
       "created_at": {
         "type": "string",
-        "description": "Date and time when the template was created."
+        "description": "The date and time when the template was created."
       },
       "updated_at": {
         "type": "string",
-        "description": "Date and time when the template was updated."
+        "description": "The date and time when the template was last updated."
       },
       "source": {
         "type": "string",
-        "description": "Source of the template.",
         "enum": [
           "native",
           "api",
-          "embed"
-        ]
+          "embed",
+          "mcp"
+        ],
+        "description": "Source of the template."
       },
       "external_id": {
-        "type": "string",
-        "description": "Identifier of the template in the external system."
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Your application-specific unique string key to identify this template within your app."
       },
       "folder_id": {
         "type": "integer",
-        "description": "Unique identifier of the folder where the template is placed."
+        "description": "Unique identifier of the folder where the template is located."
       },
       "folder_name": {
         "type": "string",
-        "description": "Folder name where the template is placed."
+        "description": "Folder name where the template is located."
       },
-      "application_key": {
-        "type": "string",
-        "description": "Your application-specific unique string key to identify tempate_id within your app."
+      "shared_link": {
+        "type": "boolean",
+        "description": "Indicates if the template is accessible by link."
       },
       "author": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "description": "Unique identifier of the author."
+            "description": "Unique identifier of the user."
           },
           "first_name": {
-            "type": "string",
-            "description": "First name of the author."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first name of the user."
           },
           "last_name": {
-            "type": "string",
-            "description": "Last name of the author."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last name of the user."
           },
           "email": {
             "type": "string",
-            "description": "Author email."
+            "description": "The email address of the user."
           }
         }
       },
