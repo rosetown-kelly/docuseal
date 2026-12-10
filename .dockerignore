@@ -27,5 +27,9 @@
 /public/packs
 /attachments
 /docuseal
+/pg_data
+/preview_data
+/preview_pg_data
+/caddy
 .DS_Store
 .env
